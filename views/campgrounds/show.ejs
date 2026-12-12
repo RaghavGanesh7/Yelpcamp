@@ -97,7 +97,7 @@
 </div> 
 <script>
 const mapToken = '<%-process.env.MAPBOX_TOKEN%>';
-const campground = <%- JSON.stringify(campground) %>;
+const campground = <%- JSON.stringify({ title: campground.title, location: campground.location, geometry: campground.geometry }).replace(/</g, '\\u003c') %>;
 mapboxgl.accessToken = mapToken;
 const map = new mapboxgl.Map({
     container: 'map',
@@ -106,13 +106,18 @@ const map = new mapboxgl.Map({
     zoom: 10 // starting zoom
 });
 
+const popupContent = document.createElement('div');
+const popupTitle = document.createElement('h3');
+popupTitle.textContent = campground.title;
+const popupLocation = document.createElement('p');
+popupLocation.textContent = campground.location;
+popupContent.append(popupTitle, popupLocation);
+
 new mapboxgl.Marker()
     .setLngLat(campground.geometry.coordinates)
     .setPopup(
         new mapboxgl.Popup({ offset: 25 })
-            .setHTML(
-                `<h3>${campground.title}</h3><p>${campground.location}</p>`
-            )
+            .setDOMContent(popupContent)
     )
     .addTo(map)
 

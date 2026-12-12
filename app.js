@@ -33,7 +33,7 @@ app.use('', express.static(__dirname + '/node_modules/jquery/dist'));
 app.use(express.static(path.join(__dirname, 'public')))
 
 app.use(session({
-    secret:"notasecret",
+    secret: process.env.SESSION_SECRET || "notasecret",
     resave:false,
     saveUninitialized:true,
     cookie:{
